@@ -1,4 +1,96 @@
 /* Feature pages, data views, forms, dialogs, and responsive layouts. */
+.help-page {
+  gap: 16px;
+}
+.help-intro {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 18px;
+}
+.help-intro h2,
+.help-contact h3 {
+  margin: 0;
+  font: 700 15px Manrope;
+}
+.help-intro p,
+.help-contact p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+.help-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  color: #7652e8;
+  background: #f0ebff;
+}
+.help-faq {
+  padding: 18px;
+}
+.help-faq-list {
+  margin-top: 8px;
+}
+.help-faq-item {
+  border-top: 1px solid var(--line);
+}
+.help-faq-item summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+.help-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.help-faq-item summary::after {
+  content: '+';
+  margin-left: auto;
+  color: #896ce2;
+  font-size: 17px;
+}
+.help-faq-item[open] summary::after {
+  content: '−';
+}
+.help-faq-number {
+  color: #896ce2;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.help-faq-item > p {
+  margin: -2px 30px 15px;
+  max-width: 820px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+.help-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px;
+}
+.help-contact .button {
+  flex: 0 0 auto;
+  text-decoration: none;
+}
+@media (max-width: 600px) {
+  .help-contact {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 .feature-page {
   display: grid;
   gap: 14px;

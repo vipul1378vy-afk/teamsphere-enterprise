@@ -8,6 +8,7 @@ import { EmployeeDashboard } from './features/dashboard/EmployeeDashboard';
 import { MyEnvironmentsPage } from './features/dashboard/MyEnvironmentsPage';
 import { OrganizationPage } from './features/organization/OrganizationPage';
 import { SettingsPage } from './features/settings/SettingsPage';
+import { HelpSupportPage } from './features/support/HelpSupportPage';
 import { GlobalSearch } from './components/common/GlobalSearch';
 import { ConfirmDialog } from './components/common/ConfirmDialog';
 import { useSession } from './hooks/useSession';
@@ -223,7 +224,10 @@ export default function App() {
         <div className="sidebar-bottom">
           <button
             className="nav-item"
-            onClick={() => notify('See README.md for local setup and API documentation')}
+            onClick={() => {
+              setPage('Help & support');
+              setMobile(false);
+            }}
           >
             <LifeBuoy size={17} />
             Help & support
@@ -306,6 +310,8 @@ export default function App() {
             <EmployeesPage notify={notify} />
           ) : page === 'Settings' ? (
             <SettingsPage dark={dark} onTheme={toggleTheme} />
+          ) : page === 'Help & support' ? (
+            <HelpSupportPage />
           ) : page !== 'Overview' ? (
             <OrganizationPage page={page} notify={notify} onNavigate={setPage} />
           ) : !isOrgAdmin ? (
