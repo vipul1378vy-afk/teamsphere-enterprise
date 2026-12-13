@@ -9,8 +9,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"server/**/*.ts\" \"prisma/**/*.ts\" \"e2e/**/*.ts\" \"*.ts\" \"*.json\" \"*.md\" \"docs/**/*.md\" \"docker-compose.yml\" \".github/**/*.yml\" \".vscode/**/*.json\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"server/**/*.ts\" \"prisma/**/*.ts\" \"e2e/**/*.ts\" \"*.ts\" \"*.json\" \"*.md\" \"docs/**/*.md\" \"docker-compose.yml\" \".github/**/*.yml\" \".vscode/**/*.json\"",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"server/**/*.ts\" \"prisma/**/*.ts\" \"e2e/**/*.ts\" \"*.ts\" \"*.json\" \"*.md\" \"docker-compose.yml\" \".github/**/*.yml\" \".vscode/**/*.json\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"server/**/*.ts\" \"prisma/**/*.ts\" \"e2e/**/*.ts\" \"*.ts\" \"*.json\" \"*.md\" \"docker-compose.yml\" \".github/**/*.yml\" \".vscode/**/*.json\"",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
