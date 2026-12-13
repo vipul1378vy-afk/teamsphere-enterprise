@@ -1,0 +1,303 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id             String               @id @default(cuid())
+  name           String
+  slug           String               @unique
+  createdAt      DateTime             @default(now())
+  members        OrganizationMember[]
+  departments    Department[]
+  projects       Project[]
+  roles          Role[]
+  environments   Environment[]
+  auditLogs      AuditLog[]
+  accessRequests AccessRequest[]
+  employeeWorkflowRequests EmployeeWorkflowRequest[]
+  employees      Employee[]
+  teams          Team[]
+  userRoles      UserRole[]
+  sessions       AuthSession[]
+}
+
+model User {
+  id            String               @id @default(cuid())
+  email         String               @unique
+  name          String
+  passwordHash  String
+  active        Boolean              @default(true)
+  createdAt     DateTime             @default(now())
+  memberships   OrganizationMember[]
+  employee      Employee?
+  userRoles     UserRole[]
+  requests      AccessRequest[]
+  workflowRequestsSent EmployeeWorkflowRequest[] @relation("EmployeeWorkflowRequester")
+  workflowRequestsReviewed EmployeeWorkflowRequest[] @relation("EmployeeWorkflowReviewer")
+  notifications Notification[]
+  sessions      AuthSession[]
+}
+
+model OrganizationMember {
+  id             String       @id @default(cuid())
+  organizationId String
+  userId         String
+  joinedAt       DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([organizationId])
+}
+
+model Employee {
+  id             String          @id @default(cuid())
+  organizationId String
+  userId         String          @unique
+  designation    String
+  departmentId   String?
+  managerId      String?
+  status         String          @default("ACTIVE")
+  createdAt      DateTime        @default(now())
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department     Department?     @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  manager        Employee?       @relation("Reports", fields: [managerId], references: [id])
+  reports        Employee[]      @relation("Reports")
+  teams          TeamMember[]
+  projects       ProjectMember[]
+  workflowRequests EmployeeWorkflowRequest[]
+
+  @@index([organizationId, departmentId])
+}
+
+model Department {
+  id             String       @id @default(cuid())
+  organizationId String
+  name           String
+  headId         String?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employees      Employee[]
+  teams          Team[]
+
+  @@unique([organizationId, name])
+}
+
+model Team {
+  id             String       @id @default(cuid())
+  organizationId String
+  departmentId   String
+  name           String
+  managerId      String?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  department     Department   @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  members        TeamMember[]
+
+  @@unique([departmentId, name])
+}
+
+model TeamMember {
+  teamId     String
+  employeeId String
+  addedAt    DateTime @default(now())
+  team       Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, employeeId])
+}
+
+model Project {
+  id             String               @id @default(cuid())
+  organizationId String
+  name           String
+  key            String
+  status         String               @default("ACTIVE")
+  ownerId        String?
+  startDate      DateTime?
+  endDate        DateTime?
+  createdAt      DateTime             @default(now())
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members        ProjectMember[]
+  environments   ProjectEnvironment[]
+  requests       AccessRequest[]
+  workflowRequests EmployeeWorkflowRequest[]
+
+  @@unique([organizationId, key])
+}
+
+model ProjectMember {
+  projectId  String
+  employeeId String
+  role       String
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, employeeId])
+}
+
+model Role {
+  id             String           @id @default(cuid())
+  organizationId String
+  name           String
+  description    String?
+  isSystem       Boolean          @default(false)
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  permissions    RolePermission[]
+  users          UserRole[]
+
+  @@unique([organizationId, name])
+}
+
+model Permission {
+  id       String           @id @default(cuid())
+  resource String
+  action   String
+  scope    String           @default("ORGANIZATION")
+  roles    RolePermission[]
+
+  @@unique([resource, action, scope])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model UserRole {
+  userId         String
+  roleId         String
+  organizationId String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           Role         @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId, organizationId])
+  @@index([organizationId])
+}
+
+model Environment {
+  id             String               @id @default(cuid())
+  organizationId String
+  name           String
+  slug           String
+  url            String?
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  projects       ProjectEnvironment[]
+  requests       AccessRequest[]
+
+  @@unique([organizationId, slug])
+}
+
+model ProjectEnvironment {
+  projectId     String
+  environmentId String
+  project       Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  environment   Environment @relation(fields: [environmentId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, environmentId])
+}
+
+model AccessRequest {
+  id             String       @id @default(cuid())
+  organizationId String
+  requesterId    String
+  projectId      String
+  environmentId  String
+  requestedRole  String
+  justification  String
+  status         String       @default("PENDING")
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  requester      User         @relation(fields: [requesterId], references: [id])
+  project        Project      @relation(fields: [projectId], references: [id])
+  environment    Environment  @relation(fields: [environmentId], references: [id], onDelete: Restrict)
+  approvals      Approval[]
+
+  @@index([organizationId, status, createdAt])
+}
+
+model EmployeeWorkflowRequest {
+  id             String       @id @default(cuid())
+  organizationId String
+  requesterId    String
+  employeeId     String
+  projectId      String?
+  type           String
+  justification  String
+  status         String       @default("PENDING")
+  decisionById   String?
+  decisionComment String?
+  createdAt      DateTime     @default(now())
+  decidedAt      DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  requester      User         @relation("EmployeeWorkflowRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  employee       Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  project        Project?     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  decisionBy     User?        @relation("EmployeeWorkflowReviewer", fields: [decisionById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status, createdAt])
+  @@index([requesterId, createdAt])
+}
+
+model Approval {
+  id         String        @id @default(cuid())
+  requestId  String
+  approverId String
+  decision   String
+  comment    String?
+  createdAt  DateTime      @default(now())
+  request    AccessRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, createdAt])
+}
+
+model AuditLog {
+  id             String       @id @default(cuid())
+  organizationId String
+  actorId        String
+  action         String
+  resource       String
+  resourceId     String
+  details        Json
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+}
+
+model AuthSession {
+  id             String       @id
+  userId         String
+  organizationId String
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  createdAt      DateTime     @default(now())
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([organizationId])
+}

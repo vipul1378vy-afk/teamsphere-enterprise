@@ -1,0 +1,56 @@
+:root {
+  color-scheme: light;
+
+  /* Semantic colors shared by the workspace and its components. */
+  --color-background: #f7f8fc;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f7f7fa;
+  --color-surface-hover: #f1f1f7;
+  --color-auth-background: #ffffff;
+  --color-text: #202235;
+  --color-text-muted: #9093a6;
+  --color-border: #ececf3;
+  --color-accent: #7656e8;
+  --color-accent-soft: #f1edff;
+  --color-success: #16805d;
+  --color-success-soft: #e6f7ef;
+  --color-warning: #a15f0b;
+  --color-warning-soft: #fff4df;
+  --color-danger: #bd3827;
+  --color-danger-soft: #fff0ef;
+  --color-chart-hover: #f7f4ff;
+  --color-focus-ring: 0 0 0 3px rgb(118 86 232 / 18%);
+
+  /* Existing component styles use these short aliases. */
+  --bg: var(--color-background);
+  --panel: var(--color-surface);
+  --text: var(--color-text);
+  --muted: var(--color-text-muted);
+  --line: var(--color-border);
+  --soft: var(--color-surface-subtle);
+  --purple: var(--color-accent);
+  --chart-hover: var(--color-chart-hover);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-background: #171722;
+  --color-surface: #222230;
+  --color-surface-subtle: #292937;
+  --color-surface-hover: #303040;
+  --color-auth-background: #171722;
+  --color-text: #f0eff8;
+  --color-text-muted: #a6a7bd;
+  --color-border: #383849;
+  --color-accent: #9b83ff;
+  --color-accent-soft: #362d50;
+  --color-success: #62d6aa;
+  --color-success-soft: #18372f;
+  --color-warning: #f3bd65;
+  --color-warning-soft: #3a3022;
+  --color-danger: #ff8b82;
+  --color-danger-soft: #3d282b;
+  --color-chart-hover: #322d47;
+  --color-focus-ring: 0 0 0 3px rgb(155 131 255 / 25%);
+}
