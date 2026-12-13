@@ -9,8 +9,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"server/**/*.ts\" \"prisma/**/*.ts\" \"e2e/**/*.ts\" \"*.ts\" \"*.json\" \"*.md\" \"docker-compose.yml\" \".github/**/*.yml\" \".vscode/**/*.json\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"server/**/*.ts\" \"prisma/**/*.ts\" \"e2e/**/*.ts\" \"*.ts\" \"*.json\" \"*.md\" \"docker-compose.yml\" \".github/**/*.yml\" \".vscode/**/*.json\"",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"server/**/*.ts\" \"prisma/**/*.ts\" \"e2e/**/*.ts\" \"*.ts\" \"*.json\" \"*.md\" \"docker-compose.yml\" \"render.yaml\" \".github/**/*.yml\" \".vscode/**/*.json\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"server/**/*.ts\" \"prisma/**/*.ts\" \"e2e/**/*.ts\" \"*.ts\" \"*.json\" \"*.md\" \"docker-compose.yml\" \"render.yaml\" \".github/**/*.yml\" \".vscode/**/*.json\"",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
@@ -20,6 +20,7 @@
     "preview": "vite preview",
     "server": "node --env-file-if-exists=.env --import tsx server/index.ts",
     "start": "node dist-server/server/index.js",
+    "start:production": "npm run db:deploy && npm run start",
     "db:generate": "prisma generate",
     "db:status": "prisma migrate status",
     "db:migrate": "prisma migrate dev",

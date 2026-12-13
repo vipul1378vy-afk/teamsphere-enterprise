@@ -94,6 +94,17 @@ Open <http://localhost:4000> and create the first workspace. The Compose configu
 
 Stop the stack with `docker compose down`. Add `-v` only when you intentionally want to remove the local PostgreSQL data volume.
 
+## Deploy a free portfolio demo
+
+The repository includes a Render Blueprint for the app and uses Supabase for persistent PostgreSQL. This is suitable for a low-traffic resume demo, with free-tier sleep and inactivity limits.
+
+1. Create a free Supabase project. In **Connect**, copy the **Session pooler** connection string (port `5432`, IPv4). Add `sslmode=require` if the URL does not already include it. Keep the database password private.
+2. In Render, create a new **Blueprint** and connect `vipul1378vy-afk/teamsphere-enterprise` on the `main` branch. Render reads [`render.yaml`](render.yaml) and asks for `DATABASE_URL`; paste the Supabase connection string into that field. The Blueprint generates `JWT_SECRET` for you.
+3. Wait for the service health check and deploy to succeed. Render provides an `onrender.com` URL.
+4. Open the URL and create the first workspace and Super Admin. The database migrations run automatically on service startup. Create separate employee accounts for friends; share only the accounts and roles you intend them to use.
+
+Free tiers have limits: [Render sleeps free web services after 15 minutes without traffic](https://render.com/docs/free), so the next visit can take about a minute to wake the app. [Supabase can pause a free project after a week of low activity](https://supabase.com/docs/guides/platform/free-project-pausing); resume it from the Supabase dashboard. Its free database includes 500 MB and no automatic backups, so use fictional demo data rather than private employee information.
+
 ## Role workflows
 
 | Role        | Typical actions                                                                                                     |
@@ -120,6 +131,7 @@ src/
 server/
   app.ts               Express configuration and API routes
   index.ts             Environment checks and HTTP process lifecycle
+render.yaml            Free Render web service blueprint
 prisma/
   schema.prisma        Relational data model
   migrations/          Versioned PostgreSQL migrations
@@ -129,22 +141,23 @@ e2e/                   Browser-level scenarios
 
 ## Useful commands
 
-| Command                | Purpose                                                                 |
-| ---------------------- | ----------------------------------------------------------------------- |
-| `npm run dev`          | Start the Vite development client on port 5173.                         |
-| `npm run server`       | Start the API on port 4000 using `.env`.                                |
-| `npm run format`       | Format source, docs, and configuration with Prettier.                   |
-| `npm run format:check` | Check formatting without changing files.                                |
-| `npm run lint`         | Run ESLint across application and server code.                          |
-| `npm run lint:fix`     | Automatically apply safe ESLint fixes.                                  |
-| `npm run typecheck`    | Type-check the client and server.                                       |
-| `npm run build`        | Type-check and build the client and production server.                  |
-| `npm run start`        | Start the compiled production server.                                   |
-| `npm run db:generate`  | Generate Prisma Client from the schema.                                 |
-| `npm run db:deploy`    | Apply checked-in migrations to the configured database.                 |
-| `npm run db:status`    | Show migration status.                                                  |
-| `npm test`             | Run the unit test suite.                                                |
-| `npm run test:e2e`     | Run the Playwright sign-in scenario against a dedicated test workspace. |
+| Command                    | Purpose                                                                 |
+| -------------------------- | ----------------------------------------------------------------------- |
+| `npm run dev`              | Start the Vite development client on port 5173.                         |
+| `npm run server`           | Start the API on port 4000 using `.env`.                                |
+| `npm run format`           | Format source, docs, and configuration with Prettier.                   |
+| `npm run format:check`     | Check formatting without changing files.                                |
+| `npm run lint`             | Run ESLint across application and server code.                          |
+| `npm run lint:fix`         | Automatically apply safe ESLint fixes.                                  |
+| `npm run typecheck`        | Type-check the client and server.                                       |
+| `npm run build`            | Type-check and build the client and production server.                  |
+| `npm run start`            | Start the compiled production server.                                   |
+| `npm run start:production` | Apply database migrations, then start the production server.            |
+| `npm run db:generate`      | Generate Prisma Client from the schema.                                 |
+| `npm run db:deploy`        | Apply checked-in migrations to the configured database.                 |
+| `npm run db:status`        | Show migration status.                                                  |
+| `npm test`                 | Run the unit test suite.                                                |
+| `npm run test:e2e`         | Run the Playwright sign-in scenario against a dedicated test workspace. |
 
 The browser scenario uses an existing account and does not create demo accounts. In PowerShell, configure `E2E_EMAIL`, `E2E_PASSWORD`, and optionally `E2E_WORKSPACE_SLUG` for a dedicated test database before running it. Keep these values out of source control and never use production credentials for browser testing.
 
