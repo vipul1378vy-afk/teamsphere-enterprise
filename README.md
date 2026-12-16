@@ -6,6 +6,8 @@ This repository is the source code for the TeamSphere portfolio project. It star
 
 Repository: [vipul1378vy-afk/teamsphere-enterprise](https://github.com/vipul1378vy-afk/teamsphere-enterprise)
 
+Live demo: [https://teamsphere-enterprise.onrender.com](https://teamsphere-enterprise.onrender.com)
+
 ## What you can do
 
 - Manage employee accounts and assign workspace roles.
@@ -33,7 +35,7 @@ Permissions are checked by the API. A page or button hidden in the UI is not the
 
 There are two ways to try TeamSphere:
 
-1. **Use the deployed demo:** Open the demo URL shared by the project owner and sign in with the account they created for you. Ask for your workspace slug if the sign-in form requests it. Public demo credentials are not stored in this repository.
+1. **Use the deployed demo:** Open [TeamSphere on Render](https://teamsphere-enterprise.onrender.com) and sign in with an account created by the workspace Super Admin. Ask them for your workspace slug if the sign-in form requests it. Public demo credentials are not stored in this repository.
 2. **Run your own local workspace:** Follow the setup below. You will create a fresh database and become its Super Admin.
 
 ## Run locally on Windows
@@ -244,7 +246,7 @@ The current role may not have permission for that action, or an employee may not
 
 ## Deployment
 
-The project is deployed as a portfolio demo using a Render Blueprint and Supabase PostgreSQL. The checked-in [`render.yaml`](render.yaml) configures the Render service. The deployment uses a Supabase **Session Pooler** URI for `DATABASE_URL`; Render generates `JWT_SECRET`. The production start command applies committed Prisma migrations and then starts Express. Render checks `/api/health`.
+The live portfolio demo is [teamsphere-enterprise.onrender.com](https://teamsphere-enterprise.onrender.com). It is deployed using a Render Blueprint and Supabase PostgreSQL. The checked-in [`render.yaml`](render.yaml) configures the Render service. The deployment uses a Supabase **Session Pooler** URI for `DATABASE_URL`; Render generates `JWT_SECRET`. The production start command applies committed Prisma migrations and then starts Express. Render checks `/api/health`.
 
 The deployed demo runs on free tiers and may take time to wake after inactivity. Free hosted services can have storage, backup, inactivity, and availability limits. Use fictional data in the public demo; do not store private employee records or production credentials there.
 
