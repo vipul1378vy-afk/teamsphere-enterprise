@@ -1,88 +1,202 @@
 # TeamSphere
 
-**TeamSphere is a full-stack workforce and project access management platform.** It gives an organization one place to manage employees and their roles, track project membership, request controlled access, and let Super Admins review sensitive changes.
+**TeamSphere is a workforce and project access management app.** A workspace can organize employees, roles, departments, teams, projects, and environments. Employees request access; HR Admins and Managers can submit specific employee workflow requests; Super Admins review and decide them.
 
-The application starts with an empty workspace. The first user creates the organization and becomes its Super Admin; sample records are never inserted during normal setup.
+This repository is the source code for the TeamSphere portfolio project. It starts with an empty database: the first person creates the workspace and becomes its Super Admin. Normal setup does not create sample employees or projects.
 
-## What it does
+Repository: [vipul1378vy-afk/teamsphere-enterprise](https://github.com/vipul1378vy-afk/teamsphere-enterprise)
 
-- Creates a workspace and first administrator from an empty PostgreSQL database.
-- Manages employees, departments, teams, projects, environments, and custom role permissions.
-- Scopes project visibility to organization membership and project assignment.
-- Lets employees request project environment access and routes decisions to Super Admins.
-- Lets Managers request reactivation for an inactive employee.
-- Lets HR Admins request that an employee be assigned to a project.
-- Records request decisions and employee lifecycle changes, and sends in-app notifications with useful context.
-- Provides live workspace totals, search, pagination, CSV export, responsive layouts, and a persisted dark theme.
+## What you can do
 
-## Technology
+- Manage employee accounts and assign workspace roles.
+- Organize employees into departments and teams.
+- Create projects and map Testing, Staging, Production, or other environments to them.
+- Let employees request access to one or more mapped project environments.
+- Let HR Admins request that an active employee join a project.
+- Let Managers request reactivation of an inactive employee.
+- Let Super Admins approve or reject requests and notify the people involved.
+- Review role permissions, notifications, workspace totals, and employee-specific project/environment views.
 
-| Area           | Stack                                                                             |
-| -------------- | --------------------------------------------------------------------------------- |
-| Web client     | React 19, TypeScript, Vite, TanStack Query                                        |
-| API            | Node.js 22, Express, TypeScript, Zod                                              |
-| Data           | PostgreSQL 16, Prisma ORM and checked-in migrations                               |
-| Access control | Database-backed roles and permissions enforced by the API                         |
-| Delivery       | Multi-stage Docker image; Express serves the built client and API from one origin |
+### Roles at a glance
 
-## Architecture
+| Role            | Typical use                                                                                                                   |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Super Admin** | Manages the workspace and roles; approves requests; can reactivate employees. The first workspace account receives this role. |
+| **HR Admin**    | Creates employee accounts and requests project assignments for active employees.                                              |
+| **Manager**     | Reviews permitted workspace information and requests reactivation for inactive employees.                                     |
+| **Developer**   | Views assigned projects and requests project-environment access.                                                              |
+| **Viewer**      | Reads the workspace information allowed by its permissions.                                                                   |
 
-```mermaid
-flowchart LR
-  Browser[React and TypeScript client] -->|/api requests| API[Express API]
-  API --> Auth[Session and permission checks]
-  Auth --> Prisma[Prisma Client]
-  Prisma --> DB[(PostgreSQL)]
-  API -->|Production static files| Browser
-```
+Permissions are checked by the API. A page or button hidden in the UI is not the security boundary.
 
-The client’s permission guards control which controls are shown. The API is the security boundary: it validates input, loads current database grants, derives the organization from the authenticated session, and checks permission and role rules for protected actions.
+## Start using the app
 
-## Run locally
+There are two ways to try TeamSphere:
+
+1. **Use the deployed demo:** Open the demo URL shared by the project owner and sign in with the account they created for you. Ask for your workspace slug if the sign-in form requests it. Public demo credentials are not stored in this repository.
+2. **Run your own local workspace:** Follow the setup below. You will create a fresh database and become its Super Admin.
+
+## Run locally on Windows
 
 ### Requirements
 
-- Node.js 22 or newer
-- npm
-- PostgreSQL 16 or newer
+- Node.js 22 or newer and npm
+- PostgreSQL 16 or newer, or a Supabase PostgreSQL database
+- PowerShell (the commands below use `npm.cmd` to work when PowerShell blocks `npm.ps1`)
 
-### Configure the database
+### 1. Get the code
 
-In PowerShell, from the project directory:
+```powershell
+git clone https://github.com/vipul1378vy-afk/teamsphere-enterprise.git
+cd teamsphere-enterprise
+npm.cmd ci
+```
+
+If the project is already open in VS Code, open its integrated terminal at the project root and continue with the next step.
+
+### 2. Configure PostgreSQL
+
+Copy the example environment file:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Edit `DATABASE_URL` in `.env` to match your PostgreSQL database. The example expects a local database called `teamsphere` and a database role named `teamsphere` with password `teamsphere_local_dev_only`. If needed, create them from pgAdmin or a PostgreSQL administrator account:
+The example is configured for a local PostgreSQL database named `teamsphere`, using the local-only role `teamsphere` and password `teamsphere_local_dev_only`. These example credentials are for a local development machine only.
+
+Start PostgreSQL and create the role and database. You can do this in pgAdmin or in `psql` as a PostgreSQL administrator:
 
 ```sql
 CREATE ROLE teamsphere WITH LOGIN PASSWORD 'teamsphere_local_dev_only';
 CREATE DATABASE teamsphere OWNER teamsphere;
 ```
 
-Change `JWT_SECRET` in `.env` to a private random value of at least 32 characters. Never commit `.env`.
+If the role already exists, update it instead of creating it again:
 
-### Install, migrate, and start
-
-```powershell
-npm install
-npm run db:generate
-npm run db:deploy
-npm run server
+```sql
+ALTER ROLE teamsphere WITH LOGIN PASSWORD 'teamsphere_local_dev_only';
+ALTER DATABASE teamsphere OWNER TO teamsphere;
 ```
 
-Keep the API terminal open. In a second PowerShell terminal, start the client:
+Confirm PostgreSQL is listening on port `5432`. The `DATABASE_URL` in `.env.example` expects `localhost:5432`; edit it if your database uses a different host, port, database name, or password.
+
+If you use Supabase instead, put a **Session Pooler** connection URI in `DATABASE_URL`. Keep its password private. Use a development database for local changes; do not point local experiments at a database containing important live data. If a password contains URL-reserved characters such as `@` or `#`, URL-encode those characters in the password portion of the URI.
+
+The example `JWT_SECRET` is for local development. Replace it with a private random value of at least 32 characters before using the app outside your own machine. Never commit `.env`; it is ignored by Git.
+
+### 3. Generate Prisma Client and apply migrations
+
+Run these commands from the project root:
 
 ```powershell
-npm run dev
+npm.cmd run db:generate
+npm.cmd run db:deploy
 ```
 
-Open <http://localhost:5173>. Create your organization, workspace slug, account name, work email, and password. This first account receives the Super Admin role. Add your actual project information through the UI; no demo login or sample organization is required.
+`db:generate` creates the Prisma Client from the schema. `db:deploy` applies the migration files checked into `prisma/migrations` to the database in `DATABASE_URL`.
 
-## Run with Docker Compose
+For normal first-time setup, use `db:deploy`. `db:migrate` is the development migration command and Prisma may need the database role to create a shadow database.
 
-Docker Compose starts PostgreSQL, applies migrations, builds the production client and API, and serves TeamSphere on one local port.
+### 4. Start the API and web app
+
+Open **two PowerShell terminals**, both at the project root.
+
+In Terminal 1, start the API:
+
+```powershell
+npm.cmd run server
+```
+
+Leave it running. In Terminal 2, start the web UI:
+
+```powershell
+npm.cmd run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173). Vite forwards `/api` requests to the API at `http://localhost:4000`.
+
+To stop the servers, press `Ctrl+C` in each terminal.
+
+### 5. Create your workspace
+
+On the first visit to a fresh database, choose **Create your workspace** and enter:
+
+- **Organization name:** for example, `QuickResume`
+- **Workspace URL slug:** for example, `quickresume` (lowercase letters, numbers, and hyphens)
+- **Your name and work email**
+- **Password:** at least 10 characters; save it securely
+
+The first account becomes the workspace **Super Admin**. Workspace setup happens once per database. Later visitors to that database sign in with an account created by an administrator. There is no public employee sign-up or password recovery flow.
+
+## First-time workspace walkthrough
+
+Use fictional records while learning the app. These values are examples; replace them with data you control.
+
+### Step 1: Create a department
+
+Open **Departments → Add department**.
+
+- Name: `Engineering`
+
+Departments group employees by their business function. Other examples are `Product` and `Customer Support`.
+
+### Step 2: Create an environment
+
+Open **Environments → Add environment**.
+
+- Name: `Testing`
+- Slug: `testing`
+- Environment URL: `https://testing.example.com`
+
+The URL is a launch link for employees. Use an HTTP or HTTPS URL you control. The `example.com` address above is illustrative and is not a real app. TeamSphere does not create accounts or enforce permissions inside the external site.
+
+### Step 3: Create a project and map the environment
+
+Open **Projects → Add project**.
+
+- Project name: `QuickResume Web`
+- Project key: `QRWEB`
+- Available environments: select `Testing`
+
+A project can have multiple mapped environments. An employee can only request environments mapped to the project.
+
+### Step 4: Create a separate employee account
+
+Open **Employees → Add employee**.
+
+- Name: `vipul yadav`
+- Work email: use a unique email you control, for example `vipul@example.com`
+- Initial password: at least 8 characters; share it securely
+- Designation: `Software Engineer`
+- Department: `Engineering`
+- Role: `Developer`
+
+New employee accounts default to **Viewer** if no other role is selected. Use the least access needed. Account creation does not send an invitation email.
+
+### Step 5: Request project environment access
+
+Sign out and sign in as the employee. Use the workspace slug `quickresume` if prompted. Open **Request access**:
+
+1. Select `QuickResume Web · QRWEB`.
+2. Select the mapped environment `Testing`.
+3. Explain the task, for example: “Need Testing access to reproduce issue QR-42 before the release.”
+4. Submit the request.
+
+Selecting multiple environments creates a separate approval request for each one. The request stays pending until a Super Admin decides it.
+
+### Step 6: Review the request as Super Admin
+
+Sign in as the Super Admin and open **Approvals**. Review the employee, project, environment, and justification, then approve or reject the request. The employee receives an in-app notification. After approval, the employee can see the approved environment under **My environments** and use its configured URL.
+
+### Other role workflows
+
+- **HR Admin:** Open **Project requests**, select an active employee and a project they are not already assigned to, check the employee’s current projects, and explain the business reason. Example: “Jamie will implement the account recovery flow.” A Super Admin decides the request.
+- **Manager:** In **Employees**, find an inactive employee and choose the reactivation request action. Example reason: “Jamie is returning to the release team on Monday.” A Super Admin decides the request.
+- **Super Admin:** An employee deactivation disables sign-in, revokes active sessions, records the change, and notifies HR Admins and Managers. A Super Admin can reactivate an employee directly or decide a Manager’s request.
+
+## Docker Compose option
+
+Docker Compose runs PostgreSQL, applies migrations, builds the app, and serves it at [http://localhost:4000](http://localhost:4000). Install and start Docker Desktop first, then from PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
@@ -90,77 +204,116 @@ docker compose up --build -d
 docker compose logs -f app
 ```
 
-Open <http://localhost:4000> and create the first workspace. The Compose configuration binds the database and app ports to localhost for development. The values in `.env.example` are local development values; replace them before using any hosted environment.
+The browser opens the same first-workspace setup described above. Stop the stack with:
 
-Stop the stack with `docker compose down`. Add `-v` only when you intentionally want to remove the local PostgreSQL data volume.
-
-## Deploy a free portfolio demo
-
-The repository includes a Render Blueprint for the app and uses Supabase for persistent PostgreSQL. This is suitable for a low-traffic resume demo, with free-tier sleep and inactivity limits.
-
-1. Create a free Supabase project. In **Connect**, copy the **Session pooler** connection string (port `5432`, IPv4). Add `sslmode=require` if the URL does not already include it. Keep the database password private.
-2. In Render, create a new **Blueprint** and connect `vipul1378vy-afk/teamsphere-enterprise` on the `main` branch. Render reads [`render.yaml`](render.yaml) and asks for `DATABASE_URL`; paste the Supabase connection string into that field. The Blueprint generates `JWT_SECRET` for you.
-3. Wait for the service health check and deploy to succeed. Render provides an `onrender.com` URL.
-4. Open the URL and create the first workspace and Super Admin. The database migrations run automatically on service startup. Create separate employee accounts for friends; share only the accounts and roles you intend them to use.
-
-Free tiers have limits: [Render sleeps free web services after 15 minutes without traffic](https://render.com/docs/free), so the next visit can take about a minute to wake the app. [Supabase can pause a free project after a week of low activity](https://supabase.com/docs/guides/platform/free-project-pausing); resume it from the Supabase dashboard. Its free database includes 500 MB and no automatic backups, so use fictional demo data rather than private employee information.
-
-## Role workflows
-
-| Role        | Typical actions                                                                                                     |
-| ----------- | ------------------------------------------------------------------------------------------------------------------- |
-| Super Admin | Manages roles and people, reactivates accounts, and approves access, reactivation, and project assignment requests. |
-| HR Admin    | Creates employee accounts and requests project assignments for active employees.                                    |
-| Manager     | Reviews organization information and requests reactivation for inactive employees.                                  |
-| Developer   | Views assigned projects and submits project environment access requests.                                            |
-| Viewer      | Has read access to the organization information allowed by the role.                                                |
-
-Approval decisions are restricted to Super Admin in both the UI and API. HR Admin and Manager request actions are scoped to the employee directory and their dedicated request workflows. The Workspace Administrator account and the signed-in requester cannot be selected as request targets.
-
-## Project structure
-
-```text
-src/
-  api/                 API client and request helpers
-  components/common/   Shared permission, search, and confirmation UI
-  features/            Authentication, employees, requests, dashboard, roles
-  hooks/               Shared React hooks
-  theme/               Shared light/dark tokens and global styles
-  styles/              Layout, authentication, and feature stylesheets
-  styles.css           Stylesheet entry point that composes the style modules
-server/
-  app.ts               Express configuration and API routes
-  index.ts             Environment checks and HTTP process lifecycle
-render.yaml            Free Render web service blueprint
-prisma/
-  schema.prisma        Relational data model
-  migrations/          Versioned PostgreSQL migrations
-  seed.ts              Explicit optional demo fixture; never run automatically
-e2e/                   Browser-level scenarios
+```powershell
+docker compose down
 ```
+
+Add `-v` only if you intentionally want to delete the local PostgreSQL data volume and everything stored in it.
+
+## Troubleshooting
+
+### `P1001: Can't reach database server`
+
+PostgreSQL is stopped, or the host/port in `DATABASE_URL` is incorrect. Start PostgreSQL and confirm that `localhost:5432` is reachable. In PowerShell, check the configured PostgreSQL service in Services or test the port with:
+
+```powershell
+Test-NetConnection localhost -Port 5432
+```
+
+### `P1000: Authentication failed`
+
+The username or password in `DATABASE_URL` does not match the database. Check the role/password in PostgreSQL and make sure the connection URI uses the correct username. For Supabase Session Pooler, copy the full URI from Supabase and replace only its password placeholder.
+
+### `P3014: could not create the shadow database`
+
+This usually occurs with `npm.cmd run db:migrate`, because Prisma’s development migration command creates a temporary shadow database. For first-time setup, run `npm.cmd run db:deploy`. If you need `db:migrate`, connect with a development database role that is allowed to create databases.
+
+### PowerShell says `npm.ps1 cannot be loaded`
+
+Use `npm.cmd` instead of `npm`, as shown in the commands above. This avoids changing the machine’s PowerShell execution policy.
+
+### The page is blank or the API is unavailable
+
+Keep both the API and Vite terminals open. The API should listen on port `4000`, and Vite on `5173`. Visit [http://localhost:4000/api/health](http://localhost:4000/api/health); a healthy API responds with a small JSON status message. Check the terminal output for the first error.
+
+### A page or action is missing
+
+The current role may not have permission for that action, or an employee may not yet be assigned to the project. Check **Settings** for the signed-in role and ask the workspace Super Admin to review the role or assignment.
+
+## Deployment
+
+The project is deployed as a portfolio demo using a Render Blueprint and Supabase PostgreSQL. The checked-in [`render.yaml`](render.yaml) configures the Render service. The deployment uses a Supabase **Session Pooler** URI for `DATABASE_URL`; Render generates `JWT_SECRET`. The production start command applies committed Prisma migrations and then starts Express. Render checks `/api/health`.
+
+The deployed demo runs on free tiers and may take time to wake after inactivity. Free hosted services can have storage, backup, inactivity, and availability limits. Use fictional data in the public demo; do not store private employee records or production credentials there.
+
+For a new deployment, create a Supabase project, copy its Session Pooler URI, then create a Render Blueprint from this repository’s `main` branch and supply that URI as `DATABASE_URL`. Keep database credentials and secrets in Render environment variables, never in source files. Review the hosting provider’s current free-tier limits before relying on the demo.
+
+## How it is built
+
+```mermaid
+flowchart LR
+  Browser[React + TypeScript] -->|same-origin /api| Express[Express API]
+  Express --> Auth[Session, role, permission checks]
+  Auth --> Prisma[Prisma Client]
+  Prisma --> DB[(PostgreSQL)]
+  Express -->|Production static files| Browser
+```
+
+| Area           | Technology                                                |
+| -------------- | --------------------------------------------------------- |
+| Web client     | React 19, TypeScript, Vite, TanStack Query                |
+| API            | Node.js 22, Express, TypeScript, Zod                      |
+| Data           | PostgreSQL 16+, Prisma ORM, checked-in migrations         |
+| Access control | Database-backed roles/permissions plus project membership |
+| Hosting        | Render web service and Supabase PostgreSQL                |
+
+The API validates inputs, loads current grants, derives workspace scope from the authenticated session, and checks protected actions. Prisma transactions keep related approval and employee-state changes together. Environment cards launch configured URLs; access is not provisioned inside those external systems.
 
 ## Useful commands
 
-| Command                    | Purpose                                                                 |
-| -------------------------- | ----------------------------------------------------------------------- |
-| `npm run dev`              | Start the Vite development client on port 5173.                         |
-| `npm run server`           | Start the API on port 4000 using `.env`.                                |
-| `npm run format`           | Format source, docs, and configuration with Prettier.                   |
-| `npm run format:check`     | Check formatting without changing files.                                |
-| `npm run lint`             | Run ESLint across application and server code.                          |
-| `npm run lint:fix`         | Automatically apply safe ESLint fixes.                                  |
-| `npm run typecheck`        | Type-check the client and server.                                       |
-| `npm run build`            | Type-check and build the client and production server.                  |
-| `npm run start`            | Start the compiled production server.                                   |
-| `npm run start:production` | Apply database migrations, then start the production server.            |
-| `npm run db:generate`      | Generate Prisma Client from the schema.                                 |
-| `npm run db:deploy`        | Apply checked-in migrations to the configured database.                 |
-| `npm run db:status`        | Show migration status.                                                  |
-| `npm test`                 | Run the unit test suite.                                                |
-| `npm run test:e2e`         | Run the Playwright sign-in scenario against a dedicated test workspace. |
+Run these from the project root. In PowerShell, prefix npm commands with `npm.cmd`.
 
-The browser scenario uses an existing account and does not create demo accounts. In PowerShell, configure `E2E_EMAIL`, `E2E_PASSWORD`, and optionally `E2E_WORKSPACE_SLUG` for a dedicated test database before running it. Keep these values out of source control and never use production credentials for browser testing.
+| Command                    | What it does                                                                     |
+| -------------------------- | -------------------------------------------------------------------------------- |
+| `npm.cmd run dev`          | Starts the Vite web client on port 5173.                                         |
+| `npm.cmd run server`       | Starts the API on port 4000 and loads `.env`.                                    |
+| `npm.cmd run db:generate`  | Generates Prisma Client from the schema.                                         |
+| `npm.cmd run db:deploy`    | Applies committed migrations to `DATABASE_URL`.                                  |
+| `npm.cmd run db:migrate`   | Creates/applies a development migration; may require shadow database privileges. |
+| `npm.cmd run db:status`    | Shows migration status for the configured database.                              |
+| `npm.cmd run db:seed`      | Adds the optional Acme demo fixture. Use only with a disposable local database.  |
+| `npm.cmd run lint`         | Runs ESLint.                                                                     |
+| `npm.cmd run format:check` | Checks formatting with Prettier.                                                 |
+| `npm.cmd run typecheck`    | Type-checks client and server.                                                   |
+| `npm.cmd run build`        | Type-checks and builds the client and production server.                         |
+| `npm.cmd test`             | Runs the unit test suite.                                                        |
 
-## Current scope and deployment status
+## Project layout
 
-This repository is prepared for local use and containerized deployment, but it is **not currently deployed**. Email delivery, password recovery, MFA, refresh-token rotation, and distributed login throttling are not implemented. Before public deployment, use managed PostgreSQL, configure HTTPS and private secrets, set up backups and monitoring, and review the application's security limitations.
+```text
+src/
+  api/                  Browser API client
+  components/common/    Shared UI, permissions, search, dialogs
+  features/             Auth, dashboard, employees, requests, roles, support
+  hooks/                Shared React hooks
+  theme/                Global theme tokens and styles
+  styles/               Layout, feature, and authentication styles
+server/
+  app.ts                Express routes and API behavior
+  index.ts              Server startup and shutdown
+prisma/
+  schema.prisma         Relational data model
+  migrations/           Versioned database migrations
+  seed.ts               Optional Acme demo fixture
+render.yaml             Render Blueprint
+Dockerfile              Multi-stage production container
+docker-compose.yml      Local PostgreSQL + app stack
+```
+
+## Current limits
+
+TeamSphere is a portfolio project and free-tier demo. It does not currently include password recovery, email invitations, MFA, refresh-token rotation, external identity-provider provisioning, or an uptime guarantee. The browser stores its bearer token in localStorage, and login throttling is process-local. Use fictional data and treat the hosted app as a demonstration, not a system for confidential workforce information.
+
+For questions that are not covered by the in-app **Help & support** page, contact [vipul1378.vy@gmail.com](mailto:vipul1378.vy@gmail.com).
